@@ -1,7 +1,3 @@
 {
-  "mcpServers": {
-    "chatgpt": {
-      "enabled": false
-    }
-  }
+  "mcpServers": {}
 }
