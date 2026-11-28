@@ -33,40 +33,41 @@ export default function ProfileSetup({ onComplete }: ProfileSetupProps) {
     try {
       if (!user) throw new Error('Not authenticated');
 
-      // Get role ID
-      let role_id = formData.role_id;
-      if (!role_id && formData.role_id) {
-        const { data: r } = await supabase
+      // formData holds the human-readable name from the <select>; resolve to UUID.
+      let role_id: string | null = null;
+      if (formData.role_id) {
+        const { data: r, error: rErr } = await supabase
           .from('roles')
           .select('id')
           .eq('role_name', formData.role_id)
           .maybeSingle();
-        role_id = r?.id;
+        if (rErr) throw rErr;
+        role_id = r?.id ?? null;
       }
 
-      // Get department ID
-      let department_id = formData.department_id;
-      if (!department_id && formData.department_id) {
-        const { data: d } = await supabase
+      let department_id: string | null = null;
+      if (formData.department_id) {
+        const { data: d, error: dErr } = await supabase
           .from('departments')
           .select('id')
           .eq('department_name', formData.department_id)
           .maybeSingle();
-        department_id = d?.id;
+        if (dErr) throw dErr;
+        department_id = d?.id ?? null;
       }
 
-      // Get location ID
-      let location_id = formData.location_id;
-      if (!location_id && formData.location_id) {
-        const { data: l } = await supabase
+      let location_id: string | null = null;
+      if (formData.location_id) {
+        const { data: l, error: lErr } = await supabase
           .from('locations')
           .select('id')
           .eq('site_name', formData.location_id)
           .maybeSingle();
-        location_id = l?.id;
+        if (lErr) throw lErr;
+        location_id = l?.id ?? null;
       }
 
-      await supabase
+      const { error: upsertErr } = await supabase
         .from('profiles')
         .upsert([{
           id: user.id,
@@ -80,6 +81,7 @@ export default function ProfileSetup({ onComplete }: ProfileSetupProps) {
           shift: formData.shift,
           status: 'Active',
         }]);
+      if (upsertErr) throw upsertErr;
 
       onComplete();
     } catch (err: any) {

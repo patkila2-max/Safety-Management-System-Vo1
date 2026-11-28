@@ -100,11 +100,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw error;
     if (data.user) {
       // Create profile
-      await supabase.from('profiles').insert([{
+      const { error: pErr } = await supabase.from('profiles').insert([{
         id: data.user.id,
         full_name: fullName,
         email,
       }]);
+      if (pErr) throw pErr;
+
+      // Refresh local profile state so the app doesn't flash the ProfileSetup screen
+      const { data: p } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', data.user.id)
+        .maybeSingle();
+      setProfile(p as Profile | null);
+      setUser(data.user);
     }
   }
 
